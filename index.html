@@ -16,7 +16,7 @@ header{background:#2b6cb0;color:#fff;padding:12px;text-align:center;font-size:20
 .u-btn.on{background:#2b6cb0;color:#fff;border-color:#2b6cb0;font-weight:bold}
 .u-add{padding:6px 10px;font-size:13px;border:1px dashed #2b6cb0;border-radius:16px;background:transparent;color:#2b6cb0;cursor:pointer}
 nav{display:flex;flex-wrap:wrap;gap:6px;padding:8px;justify-content:center;max-width:640px;margin:auto}
-nav button{flex:1 1 30%;padding:12px 4px;font-size:15px;border:none;border-radius:8px;background:#e2e8f0;cursor:pointer}
+nav button{flex:1 1 30%;padding:12px 4px;font-size:14px;border:none;border-radius:8px;background:#e2e8f0;cursor:pointer}
 nav button.on{background:#2b6cb0;color:#fff;font-weight:bold}
 main{max-width:640px;margin:auto;padding:12px}
 .card{background:#fff;border-radius:12px;padding:16px;box-shadow:0 2px 6px #0002;margin-bottom:12px;line-height:1.7}
@@ -30,7 +30,7 @@ main{max-width:640px;margin:auto;padding:12px}
 input{font-size:20px;padding:8px;width:55%;border:2px solid #cbd5e0;border-radius:8px}
 .slot{min-height:54px;border:2px dashed #999;border-radius:10px;padding:4px;margin-bottom:10px;background:#f7fafc}
 .score{text-align:right;color:#555;font-size:14px}
-table{border-collapse:collapse;width:100%;margin:8px 0}
+table{border-collapse:collapse;width:100%;margin:8px 0;font-size:14px}
 td,th{border:1px solid #ccc;padding:6px;text-align:left}
 th{background:#ebf4ff}
 h3{color:#2b6cb0;border-bottom:2px solid #2b6cb0;margin-top:0}
@@ -42,6 +42,7 @@ h3{color:#2b6cb0;border-bottom:2px solid #2b6cb0;margin-top:0}
 <div class="user-bar" id="userBar"></div>
 <nav>
 <button data-t="ex" onclick="tab('ex')">説明</button>
+<button data-t="bd" onclick="tab('bd')">be / do判定</button>
 <button data-t="dd" onclick="tab('dd')">do/does</button>
 <button data-t="pt" onclick="tab('pt')">過去形</button>
 <button data-t="ro" onclick="tab('ro')">並び替え</button>
@@ -49,6 +50,20 @@ h3{color:#2b6cb0;border-bottom:2px solid #2b6cb0;margin-top:0}
 </nav>
 <main></main>
 <script>
+const BD=[
+{q:"___ you busy yesterday?",a:"Were",ch:["Did","Were","Was"],exp:"<b>busy</b>（忙しい＝様子）は動詞ではないので <b>be動詞</b>。you の過去は <b>Were</b>。"},
+{q:"___ you play tennis yesterday?",a:"Did",ch:["Did","Were","Do"],exp:"後ろに <b>play</b>（する＝一般動詞）があるので <b>Did</b>。be動詞と一般動詞の原形は一緒に使わない！"},
+{q:"___ he a junior high school student?",a:"Is",ch:["Does","Is","Do"],exp:"後ろが「中学生（名詞）」で動詞がないので <b>be動詞（Is）</b>。"},
+{q:"___ he speak English well?",a:"Does",ch:["Does","Is","Are"],exp:"後ろに <b>speak</b>（話す＝一般動詞）があるので <b>Does</b>。"},
+{q:"She ___ not at home last night.",a:"was",ch:["did","was","were"],exp:"<b>at home</b>（家に＝場所）で一般動詞がないので <b>be動詞（was）</b>。"},
+{q:"She ___ not watch TV last night.",a:"did",ch:["did","was","does"],exp:"後ろに <b>watch</b>（見る＝一般動詞）があり、last night（過去）なので <b>did</b>。"},
+{q:"___ they hungry then?",a:"Were",ch:["Did","Were","Are"],exp:"<b>hungry</b>（おなかが空いた＝様子）＋ then（そのとき＝過去）なので <b>Were</b>。"},
+{q:"___ your sister like cats?",a:"Does",ch:["Is","Does","Do"],exp:"後ろに <b>like</b>（好む＝一般動詞）があり、your sister は1人なので <b>Does</b>。"},
+{q:"___ this your pen?",a:"Is",ch:["Does","Is","Do"],exp:"「これはあなたのペンですか？」動詞がないので <b>be動詞（Is）</b>。"},
+{q:"We ___ not tired after the game.",a:"were",ch:["did","were","was"],exp:"<b>tired</b>（疲れた＝様子）は動詞ではないので <b>be動詞（were）</b>。"},
+{q:"___ you from Hokkaido?",a:"Are",ch:["Do","Are","Is"],exp:"<b>from Hokkaido</b>（北海道出身）は動詞がないので <b>be動詞（Are）</b>。"},
+{q:"My brother ___ not play soccer.",a:"does",ch:["is","does","do"],exp:"後ろに <b>play</b>（一般動詞）があるので <b>does</b>。is not play にはしない！"}
+];
 const DD=[
 {q:"___ you like soccer?",a:"Do",exp:"主語が <b>you</b> → <b>Do</b>。I / you / 複数 は Do。"},
 {q:"___ your brother play the guitar?",a:"Does",exp:"<b>your brother</b> は1人（3人称単数）→ <b>Does</b>。後ろは原形 play（playsにしない）。"},
@@ -83,14 +98,15 @@ const RO=[
 {jp:"あなたは昨夜テレビを見ましたか。",a:"Did you watch TV last night",exp:"Did ＋ 主語 ＋ 原形。watched にしない！"},
 {jp:"私の父はコーヒーを飲みません。",a:"My father does not drink coffee",exp:"does not のあとは原形 drink。"},
 {jp:"私たちは先週札幌に行きました。",a:"We went to Sapporo last week",exp:"go の過去は went。場所 → 時間の順。"},
-{jp:"彼は昨日学校にいませんでした。",a:"He was not at school yesterday",exp:"be動詞の否定：was ＋ not。"}
+{jp:"彼は昨日学校にいませんでした。",a:"He was not at school yesterday",exp:"be動詞の否定：was ＋ not。"},
+{jp:"あなたは昨日忙しかったですか。",a:"Were you busy yesterday",exp:"busy（忙しい）は動詞ではないので be動詞（Were）を先頭に置く。"},
+{jp:"彼らは昨日家にいましたか。",a:"Were they at home yesterday",exp:"at home（家に）＝場所を表すので be動詞（Were）を使う。"}
 ];
-const BANK={dd:DD,pt:PT,ro:RO};
+const BANK={bd:BD,dd:DD,pt:PT,ro:RO};
 const SET_SIZE=5;
 const $=s=>document.querySelector(s);
 const shuffle=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]);
 
-// ユーザー管理
 let users=JSON.parse(localStorage.getItem("en2_users")||'["ゲスト"]');
 let curUser=localStorage.getItem("en2_cur")||users[0];
 if(!users.includes(curUser)) curUser=users[0];
@@ -102,147 +118,156 @@ const getMiss=()=>JSON.parse(localStorage.getItem(missKey())||"[]");
 const saveMiss=m=>{localStorage.setItem(missKey(),JSON.stringify(m));updateRvBadge();};
 
 function renderUsers(){
-  const bar=$("#userBar");
-  bar.innerHTML=`<span>学習者：</span>`+
-    users.map(u=>`<button class="u-btn ${u===curUser?'on':''}" onclick="switchUser('${u}')">${u}</button>`).join("")+
-    `<button class="u-add" onclick="addUser()">＋ 名前を追加</button>`;
-  updateRvBadge();
+const bar=$("#userBar");
+bar.innerHTML=`<span>学習者：</span>`+
+users.map(u=>`<button class="u-btn ${u===curUser?'on':''}" onclick="switchUser('${u}')">${u}</button>`).join("")+
+`<button class="u-add" onclick="addUser()">＋ 名前を追加</button>`;
+updateRvBadge();
 }
 
 function switchUser(u){
-  curUser=u;
-  localStorage.setItem("en2_cur",u);
-  renderUsers();
-  tab(currentTab);
+curUser=u;
+localStorage.setItem("en2_cur",u);
+renderUsers();
+tab(currentTab);
 }
 
 function addUser(){
-  const name=prompt("追加する人の名前を入力してください（例：太郎、花子）");
-  if(!name||!name.trim()) return;
-  const clean=name.trim().replace(/['"<>]/g,"");
-  if(!clean) return;
-  if(!users.includes(clean)){
-    users.push(clean);
-    localStorage.setItem("en2_users",JSON.stringify(users));
-  }
-  switchUser(clean);
+const name=prompt("追加する人の名前を入力してください（例：太郎、花子）");
+if(!name||!name.trim()) return;
+const clean=name.trim().replace(/['"<>]/g,"");
+if(!clean) return;
+if(!users.includes(clean)){
+users.push(clean);
+localStorage.setItem("en2_users",JSON.stringify(users));
+}
+switchUser(clean);
 }
 
 function updateRvBadge(){
-  const cnt=getMiss().length;
-  $("#rvTab").textContent=cnt>0?`苦手(${cnt})`:"苦手";
+const cnt=getMiss().length;
+$("#rvTab").textContent=cnt>0?`苦手(${cnt})`:"苦手";
 }
 
 function tab(name){
-  currentTab=name;
-  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.t===name));
-  if(name==="ex") return showEx();
-  let list;
-  if(name==="rv"){
-    list=shuffle(getMiss().slice());
-    if(!list.length){$("main").innerHTML=`<div class="card"><b>${curUser}</b>さんの苦手問題はありません。えらい！</div>`;return;}
-  } else {
-    list=shuffle(BANK[name].map((_,i)=>({t:name,i}))).slice(0,SET_SIZE);
-  }
-  S={tabName:name,list,idx:0,score:0,rv:name==="rv",done:false};
-  next();
+currentTab=name;
+document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.t===name));
+if(name==="ex") return showEx();
+let list;
+if(name==="rv"){
+list=shuffle(getMiss().slice());
+if(!list.length){$("main").innerHTML=`<div class="card"><b>${curUser}</b>さんの苦手問題はありません。えらい！</div>`;return;}
+} else {
+list=shuffle(BANK[name].map((_,i)=>({t:name,i}))).slice(0,SET_SIZE);
+}
+S={tabName:name,list,idx:0,score:0,rv:name==="rv",done:false};
+next();
 }
 
 function next(){
-  if(S.idx>=S.list.length) return finish();
-  S.done=false;
-  const {t,i}=S.list[S.idx], d=BANK[t][i];
-  let h=`<div class="score">【${curUser}】 ${S.idx+1} / ${S.list.length} 正解 ${S.score}</div><div class="card">`;
-  if(t==="dd"){
-    const ch=d.ch||["Do","Does","Did"];
-    h+=`<div>空所に入る語を選ぼう</div><div class="q">${d.q}</div>`+
-       ch.map(c=>`<button class="btn" onclick="judge('${c}')">${c}</button>`).join("");
-  } else if(t==="pt"){
-    h+=`<div>( )の動詞を過去形にしよう</div><div class="q">${d.q}</div>
-        <input id="in" autocomplete="off" autocapitalize="off" spellcheck="false"
-        onkeydown="if(event.key==='Enter')judge(this.value)">
-        <button class="btn" onclick="judge($('#in').value)">答える</button>`;
-  } else {
-    S.pool=shuffle(d.a.split(" ")); S.ans=[];
-    h+=`<div>日本語に合うように並べよう（タップで戻せる）</div><div class="q">${d.jp}</div>
-        <div class="slot" id="slot"></div><div id="pool"></div>
-        <div style="margin-top:8px">
-          <button class="btn" onclick="judge()">答え合わせ</button>
-          <button class="btn btn-sub" onclick="resetRo()">やり直す</button>
-        </div>`;
-  }
-  h+=`<div id="res"></div></div>`;
-  $("main").innerHTML=h;
-  if(t==="ro") drawRo();
-  if(t==="pt") $("#in").focus();
+if(S.idx>=S.list.length) return finish();
+S.done=false;
+const {t,i}=S.list[S.idx], d=BANK[t][i];
+let h=`<div class="score"> ${S.idx+1} / ${S.list.length}　正解 ${S.score}</div><div class="card">`;
+if(t==="bd" || t==="dd"){
+const ch=d.ch||["Do","Does","Did"];
+const guide=t==="bd"?"be動詞 と do/does/did どちらが入る？":"空所に入る語を選ぼう";
+h+=`<div>${guide}</div><div class="q">${d.q}</div>`+
+ch.map(c=>`<button class="btn" onclick="judge('${c}')">${c}</button>`).join("");
+} else if(t==="pt"){
+h+=`<div>()の動詞を過去形にしよう</div><div class="q">${d.q}</div>
+<input id="in" autocomplete="off" autocapitalize="off" spellcheck="false"
+onkeydown="if(event.key==='Enter')judge(this.value)">
+<button class="btn" onclick="judge($('#in').value)">答える</button>`;
+} else {
+S.pool=shuffle(d.a.split(" ")); S.ans=[];
+h+=`<div>日本語に合うように並べよう（タップで戻せる）</div><div class="q">${d.jp}</div>
+<div class="slot" id="slot"></div><div id="pool"></div>
+<div style="margin-top:8px">
+<button class="btn" onclick="judge()">答え合わせ</button>
+<button class="btn btn-sub" onclick="resetRo()">やり直す</button>
+</div>`;
+}
+h+=`<div id="res"></div></div>`;
+$("main").innerHTML=h;
+if(t==="ro") drawRo();
+if(t==="pt") $("#in").focus();
 }
 
 function drawRo(){
-  $("#slot").innerHTML=S.ans.map((k,j)=>`<button class="btn word" onclick="rm(${j})">${S.pool[k]}</button>`).join("");
-  $("#pool").innerHTML=S.pool.map((w,k)=>S.ans.includes(k)?"":`<button class="btn word" onclick="add(${k})">${w}</button>`).join("");
+$("#slot").innerHTML=S.ans.map((k,j)=>`<button class="btn word" onclick="rm(${j})">${S.pool[k]}</button>`).join("");
+$("#pool").innerHTML=S.pool.map((w,k)=>S.ans.includes(k)?"":`<button class="btn word" onclick="add(${k})">${w}</button>`).join("");
 }
 function add(k){if(!S.done){S.ans.push(k);drawRo();}}
 function rm(j){if(!S.done){S.ans.splice(j,1);drawRo();}}
 function resetRo(){if(!S.done){S.ans=[];drawRo();}}
 
 function judge(v){
-  if(S.done) return;
-  const {t,i}=S.list[S.idx], d=BANK[t][i];
-  if(t==="ro"){
-    if(!S.ans.length) return;
-    v=S.ans.map(k=>S.pool[k]).join(" ");
-  } else if(t==="pt" && v){
-    v=v.trim().replace(/[.。]+$/g,"");
-  }
-  if(!v||!v.trim()) return;
-  S.done=true;
-  const ok=v.trim().toLowerCase()===d.a.toLowerCase();
-  const same=m=>m.t===t&&m.i===i;
-  let miss=getMiss();
-  if(ok){
-    S.score++;
-    if(S.rv) miss=miss.filter(m=>!same(m));
-  } else if(!miss.some(same)){
-    miss.push({t,i});
-  }
-  saveMiss(miss);
-  const ans=t==="ro"? d.a+(d.jp.endsWith("か。")?"?":"."): d.a;
-  $("#res").innerHTML=`<p class="${ok?'ok':'ng'}">${ok?'○ 正解！':'× 正解は「'+ans+'」'}</p>
-    <div class="exp">ポイント：${d.exp}</div>
-    <button class="btn" onclick="S.idx++;next()">次へ</button>`;
+if(S.done) return;
+const {t,i}=S.list[S.idx], d=BANK[t][i];
+if(t==="ro"){
+if(!S.ans.length) return;
+v=S.ans.map(k=>S.pool[k]).join(" ");
+} else if(t==="pt" && v){
+v=v.trim().replace(/[.。]+$/g,"");
+}
+if(!v||!v.trim()) return;
+S.done=true;
+const ok=v.trim().toLowerCase()===d.a.toLowerCase();
+const same=m=>m.t===t&&m.i===i;
+let miss=getMiss();
+if(ok){
+S.score++;
+if(S.rv) miss=miss.filter(m=>!same(m));
+} else if(!miss.some(same)){
+miss.push({t,i});
+}
+saveMiss(miss);
+const ans=t==="ro"? d.a+(d.jp.endsWith("か。")?"?":"."): d.a;
+$("#res").innerHTML=`<p class="${ok?'ok':'ng'}">${ok?'○ 正解！':'× 正解は「'+ans+'」'}</p>
+<div class="exp">ポイント：${d.exp}</div>
+<button class="btn" onclick="S.idx++;next()">次へ</button>`;
 }
 
 function finish(){
-  const r=Math.round(S.score/S.list.length*100);
-  const retryBtn=S.rv&&!getMiss().length?'':`<button class="btn" onclick="tab('${S.tabName}')">もう1セット挑戦</button>`;
-  $("main").innerHTML=`<div class="card"><div class="q">【${curUser}】${S.list.length}問中 ${S.score}問正解（${r}点）</div>
-    <p>${r>=80?'すばらしい！この調子。':'間違えた問題は「苦手」タブで復習できます。'}</p>
-    ${retryBtn}</div>`;
+const r=Math.round(S.score/S.list.length*100);
+const retryBtn=S.rv&&!getMiss().length?'':`<button class="btn" onclick="tab('${S.tabName}')">もう1セット挑戦</button>`;
+$("main").innerHTML=`<div class="card"><div class="q">${S.list.length}問中 ${S.score}問正解（${r}点）</div>
+<p>${r>=80?'すばらしい！この調子。':'間違えた問題は「苦手」タブで復習できます。'}</p>
+${retryBtn}</div>`;
 }
 
 function showEx(){
-  $("main").innerHTML=`
-<div class="card"><h3>1. do / does / did の使い分け</h3>
+$("main").innerHTML=`
+<div class="card"><h3>1. be動詞 と do / does / did の見分け方</h3>
+<p>迷ったら<b>「文の後ろに動作（一般動詞）があるか？」</b>を見る！</p>
+<table><tr><th>後ろにある言葉</th><th>使う言葉</th><th>例文</th></tr>
+<tr><td><b>動詞の原形</b>がある<br>(play / like / study など)</td><td><b>do / does / did</b><br>（一般動詞の助っ人）</td><td><b>Do</b> you <u>like</u> dogs?<br><b>Did</b> he <u>go</u> there?</td></tr>
+<tr><td><b>動詞がない</b><br>名前・様子・場所<br>(student / busy / at home)</td><td><b>am / is / are<br>was / were</b><br>（＝の意味）</td><td><b>Is</b> he a student?<br><b>Were</b> you <u>busy</u>?</td></tr></table>
+<p class="red">★ 絶対ルール：be動詞 と 一般動詞の原形 は同じ文に並べない！</p>
+<p>× Are you like soccer?　→　○ <b>Do</b> you like soccer?<br>× Did you busy yesterday?　→　○ <b>Were</b> you busy yesterday?</p></div>
+
+<div class="card"><h3>2. do / does / did の使い分け</h3>
 <table><tr><th>主語</th><th>今のこと</th><th>過去のこと</th></tr>
 <tr><td>I / you / we / they / 2人以上</td><td>do</td><td rowspan="2">did</td></tr>
 <tr><td>he / she / it / Ken / my mother（1人・1つ）</td><td>does</td></tr></table>
 <p class="red">★ do / does / did を使ったら、後ろの動詞は必ず原形！</p>
-<p>× Does he plays tennis?<br>○ Does he play tennis?<br>× Did you watched TV?<br>○ Did you watch TV?</p></div>
+<p>× Does he plays tennis?　→　○ Does he play tennis?<br>× Did you watched TV?　→　○ Did you watch TV?</p></div>
 
-<div class="card"><h3>2. 過去形の作り方</h3>
+<div class="card"><h3>3. 過去形の作り方</h3>
 <table><tr><th>ルール</th><th>例</th></tr>
 <tr><td>ふつう → ed</td><td>play → played</td></tr>
 <tr><td>eで終わる → d</td><td>use → used</td></tr>
 <tr><td>子音＋y → ied</td><td>study → studied</td></tr>
 <tr><td>短い母音＋子音 → 重ねてed</td><td>stop → stopped</td></tr></table>
 <p><b>不規則動詞（丸暗記）</b><br>go→went / come→came / eat→ate / see→saw / have→had / make→made / get→got / take→took / buy→bought / write→wrote</p>
-<p><b>be動詞</b>：am・is → was ／ are → were</p>
+<p><b>be動詞</b>：am・is → was　／　are → were</p>
 <p>過去の目印：yesterday / last ～ / ～ ago / then</p></div>
 
-<div class="card"><h3>3. 並び替えのコツ</h3>
+<div class="card"><h3>4. 並び替えのコツ</h3>
 <p>英語の順番はこれ：<br><b>だれが → する → 何を → どこで → いつ</b></p>
 <p>私は 昨日 公園で テニスをした<br>→ I / played / tennis / in the park / yesterday.</p>
-<p>疑問文は Do / Does / Did を<b>先頭</b>に置く。<br>否定文は動詞の前に do not / does not / did not を置く。</p></div>`;
+<p>疑問文は Do / Does / Did（または Be動詞）を<b>先頭</b>に置く。<br>否定文は動詞の前に do not / does not / did not（または be動詞＋not）を置く。</p></div>`;
 }
 
 renderUsers();
@@ -250,5 +275,3 @@ tab('ex');
 </script>
 </body>
 </html>
-
-```
