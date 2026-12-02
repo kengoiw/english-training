@@ -47,6 +47,7 @@ h3{color:#2b6cb0;border-bottom:2px solid #2b6cb0;margin-top:0}
 <button data-t="pt" onclick="tab('pt')">過去形</button>
 <button data-t="ro" onclick="tab('ro')">並び替え</button>
 <button data-t="rv" id="rvTab" onclick="tab('rv')">苦手</button>
+<button data-t="ki" onclick="tab('ki')">記録</button>
 </nav>
 <main></main>
 <script>
@@ -115,6 +116,8 @@ let S={};
 
 const missKey=()=>"en2_miss_"+curUser;
 const getMiss=()=>JSON.parse(localStorage.getItem(missKey())||"[]");
+const histKey=()=>"en2_hist_"+curUser;
+const getHist=()=>JSON.parse(localStorage.getItem(histKey())||"[]");
 const saveMiss=m=>{localStorage.setItem(missKey(),JSON.stringify(m));updateRvBadge();};
 
 function renderUsers(){
@@ -153,6 +156,7 @@ function tab(name){
 currentTab=name;
 document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.t===name));
 if(name==="ex") return showEx();
+if(name==="ki") return showHist();
 let list;
 if(name==="rv"){
 list=shuffle(getMiss().slice());
@@ -230,11 +234,25 @@ $("#res").innerHTML=`<p class="${ok?'ok':'ng'}">${ok?'○ 正解！':'× 正解�
 }
 
 function finish(){
+const labels={bd:"be/do判定",dd:"do/does",pt:"過去形",ro:"並び替え",rv:"苦手復習"};
+const hist=getHist();
+hist.unshift({d:new Date().toLocaleString("ja-JP",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"}),m:labels[S.tabName]||S.tabName,s:S.score,n:S.list.length});
+localStorage.setItem(histKey(),JSON.stringify(hist.slice(0,100)));
 const r=Math.round(S.score/S.list.length*100);
 const retryBtn=S.rv&&!getMiss().length?'':`<button class="btn" onclick="tab('${S.tabName}')">もう1セット挑戦</button>`;
 $("main").innerHTML=`<div class="card"><div class="q">${S.list.length}問中 ${S.score}問正解（${r}点）</div>
 <p>${r>=80?'すばらしい！この調子。':'間違えた問題は「苦手」タブで復習できます。'}</p>
 ${retryBtn}</div>`;
+}
+
+function showHist(){
+  const hist=getHist();
+  if(!hist.length){$("main").innerHTML=`<div class="card"><b>${curUser}</b>さんの記録はまだありません。練習を1セット終えると、ここに残ります。</div>`;return;}
+  const sets=hist.length, qs=hist.reduce((a,h)=>a+h.n,0), cs=hist.reduce((a,h)=>a+h.s,0);
+  const rows=hist.map(h=>`<tr><td>${h.d}</td><td>${h.m}</td><td>${h.s} / ${h.n}（${Math.round(h.s/h.n*100)}点）</td></tr>`).join("");
+  $("main").innerHTML=`<div class="card"><h3>${curUser}さんの記録</h3>
+  <p>これまで ${sets}セット・${qs}問に挑戦して、正解は ${cs}問（${Math.round(cs/qs*100)}%）です。</p>
+  <table><tr><th>日時</th><th>モード</th><th>結果</th></tr>${rows}</table></div>`;
 }
 
 function showEx(){
